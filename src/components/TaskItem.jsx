@@ -1,46 +1,35 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { updateTask, deleteTask } from '../services/taskApi';
+import { updateTask } from '../services/taskApi';
 
-function TaskItem({ task, onUpdate, onDelete }) {
+function TaskItem({ task, onUpdate, onDeleteTrigger }) {
   const [isUpdating, setIsUpdating] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
   const navigate = useNavigate();
-
-  const isBusy = isUpdating || isDeleting;
 
   async function handleToggle(e) {
     e.stopPropagation();
-    if (isBusy) return;
+    if (isUpdating) return;
 
     setIsUpdating(true);
     try {
       await updateTask(task.id, { completed: !task.completed });
       onUpdate(task.id, { completed: !task.completed });
-    } catch (err) {
-      // Keep previous state on failure — no local state update
+    } catch {
       alert('Failed to update task. Please try again.');
     } finally {
       setIsUpdating(false);
     }
   }
 
-  async function handleDelete(e) {
+  function handleDeleteClick(e) {
     e.stopPropagation();
-    if (isBusy) return;
-
-    setIsDeleting(true);
-    try {
-      await deleteTask(task.id);
-      onDelete(task.id);
-    } catch (err) {
-      alert('Failed to delete task. Please try again.');
-      setIsDeleting(false);
+    if (onDeleteTrigger) {
+      onDeleteTrigger(task);
     }
   }
 
   function handleNavigate() {
-    if (!isBusy) {
+    if (!isUpdating) {
       navigate(`/tasks/${task.id}`);
     }
   }
@@ -55,7 +44,7 @@ function TaskItem({ task, onUpdate, onDelete }) {
   const itemClass = [
     'task-item',
     task.completed ? 'task-item--completed' : '',
-    isBusy ? 'task-item--updating' : '',
+    isUpdating ? 'task-item--updating' : '',
   ]
     .filter(Boolean)
     .join(' ');
@@ -68,10 +57,11 @@ function TaskItem({ task, onUpdate, onDelete }) {
           className="task-checkbox"
           checked={task.completed}
           onChange={handleToggle}
-          disabled={isBusy}
+          disabled={isUpdating}
           aria-label={`Mark "${task.title}" as ${task.completed ? 'pending' : 'completed'}`}
         />
       </div>
+
       <div
         className="task-content"
         onClick={handleNavigate}
@@ -81,18 +71,33 @@ function TaskItem({ task, onUpdate, onDelete }) {
         aria-label={`View details for "${task.title}"`}
       >
         <span className="task-title">{task.title}</span>
+        {task.description && (
+          <span className="task-description-preview">{task.description}</span>
+        )}
       </div>
-      <button
-        className="btn-delete"
-        onClick={handleDelete}
-        disabled={isBusy}
-        type="button"
-        aria-label={`Delete "${task.title}"`}
-      >
-        {isDeleting ? 'Deleting...' : 'Delete'}
-      </button>
+
+      <div className="task-meta-col">
+        <span
+          className={`status-pill ${
+            task.completed ? 'status-pill--completed' : 'status-pill--pending'
+          }`}
+        >
+          {task.completed ? '✓ Completed' : '● Pending'}
+        </span>
+        <button
+          className="btn-delete"
+          onClick={handleDeleteClick}
+          disabled={isUpdating}
+          type="button"
+          aria-label={`Delete task "${task.title}"`}
+        >
+          Delete
+        </button>
+      </div>
     </li>
   );
 }
 
 export default TaskItem;
+
+

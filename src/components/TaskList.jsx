@@ -1,9 +1,15 @@
 import TaskItem from './TaskItem';
 import EmptyState from './EmptyState';
 
-function TaskList({ tasks, onUpdate, onDelete }) {
+function TaskList({
+  tasks,
+  isFiltered = false,
+  onResetFilters,
+  onUpdate,
+  onDeleteTrigger,
+}) {
   if (tasks.length === 0) {
-    return <EmptyState />;
+    return <EmptyState isFiltered={isFiltered} onReset={onResetFilters} />;
   }
 
   return (
@@ -14,7 +20,7 @@ function TaskList({ tasks, onUpdate, onDelete }) {
             key={task.id}
             task={task}
             onUpdate={onUpdate}
-            onDelete={onDelete}
+            onDeleteTrigger={onDeleteTrigger}
           />
         ))}
       </ul>
@@ -23,3 +29,4 @@ function TaskList({ tasks, onUpdate, onDelete }) {
 }
 
 export default TaskList;
+

@@ -1,20 +1,27 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import Header from '../components/Header';
 import Loading from '../components/Loading';
 import ErrorState from '../components/ErrorState';
-import { getTask, deleteTask } from '../services/taskApi';
+import { getTask, updateTask } from '../services/taskApi';
 
-function TaskDetails({ tasks, onDelete }) {
+function TaskDetails({
+  tasks,
+  theme,
+  onToggleTheme,
+  onUpdate,
+  onDeleteTrigger,
+}) {
   const { id } = useParams();
   const navigate = useNavigate();
   const [task, setTask] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [isDeleting, setIsDeleting] = useState(false);
+  const [isUpdating, setIsUpdating] = useState(false);
 
   useEffect(() => {
     // First check local state for the task
-    const localTask = tasks.find((t) => String(t.id) === id);
+    const localTask = tasks.find((t) => String(t.id) === String(id));
     if (localTask) {
       setTask(localTask);
       setIsLoading(false);
@@ -29,7 +36,7 @@ function TaskDetails({ tasks, onDelete }) {
       try {
         const data = await getTask(id);
         setTask(data);
-      } catch (err) {
+      } catch {
         setError('Unable to load task details.');
       } finally {
         setIsLoading(false);
@@ -39,17 +46,27 @@ function TaskDetails({ tasks, onDelete }) {
     fetchTask();
   }, [id, tasks]);
 
-  async function handleDelete() {
-    if (isDeleting) return;
+  async function handleToggleStatus() {
+    if (!task || isUpdating) return;
 
-    setIsDeleting(true);
+    const newCompletedState = !task.completed;
+    setIsUpdating(true);
     try {
-      await deleteTask(task.id);
-      onDelete(task.id);
-      navigate('/');
-    } catch (err) {
-      alert('Failed to delete task. Please try again.');
-      setIsDeleting(false);
+      await updateTask(task.id, { completed: newCompletedState });
+      setTask((prev) => ({ ...prev, completed: newCompletedState }));
+      if (onUpdate) {
+        onUpdate(task.id, { completed: newCompletedState });
+      }
+    } catch {
+      alert('Failed to update task status.');
+    } finally {
+      setIsUpdating(false);
+    }
+  }
+
+  function handleDeleteClick() {
+    if (task && onDeleteTrigger) {
+      onDeleteTrigger(task, 'details');
     }
   }
 
@@ -59,86 +76,122 @@ function TaskDetails({ tasks, onDelete }) {
 
   if (isLoading) {
     return (
-      <main className="app-container task-details-page">
-        <Loading message="Loading task details..." />
-      </main>
+      <>
+        <Header tasks={tasks} theme={theme} onToggleTheme={onToggleTheme} />
+        <main className="app-container task-details-page">
+          <Loading message="Loading task details..." />
+        </main>
+      </>
     );
   }
 
   if (error || !task) {
     return (
-      <main className="app-container task-details-page">
-        <nav className="task-details-nav">
-          <button className="btn-back" onClick={handleBack} type="button">
-            ← Back to Dashboard
-          </button>
-        </nav>
-        <ErrorState
-          message={error || 'Task not found.'}
-          detail="The task you are looking for does not exist or could not be loaded."
-          onRetry={!error ? undefined : () => window.location.reload()}
-        />
-      </main>
+      <>
+        <Header tasks={tasks} theme={theme} onToggleTheme={onToggleTheme} />
+        <main className="app-container task-details-page">
+          <nav className="task-details-nav">
+            <button className="btn-back" onClick={handleBack} type="button">
+              ← Back to Tasks
+            </button>
+          </nav>
+          <ErrorState
+            message={error || 'Task not found.'}
+            detail="The task you are looking for does not exist or could not be loaded."
+          />
+        </main>
+      </>
     );
   }
 
   return (
-    <main className="app-container task-details-page">
-      <nav className="task-details-nav">
-        <button className="btn-back" onClick={handleBack} type="button">
-          ← Back to Dashboard
-        </button>
-      </nav>
-
-      <article className="task-details-card">
-        <div className="task-details-header">
-          <h1 className="task-details-title">{task.title}</h1>
-          <span
-            className={`task-details-badge ${
-              task.completed
-                ? 'task-details-badge--completed'
-                : 'task-details-badge--pending'
-            }`}
-            aria-label={`Status: ${task.completed ? 'Completed' : 'Pending'}`}
-          >
-            {task.completed ? '✓ Completed' : '○ Pending'}
-          </span>
-        </div>
-
-        <dl className="task-details-meta">
-          <dt className="task-details-label">Task ID</dt>
-          <dd className="task-details-value">{task.id}</dd>
-
-          <dt className="task-details-label">User ID</dt>
-          <dd className="task-details-value">{task.userId}</dd>
-
-          <dt className="task-details-label">Status</dt>
-          <dd className="task-details-value">
-            {task.completed ? 'Completed' : 'Pending'}
-          </dd>
-        </dl>
-
-        <div className="task-details-description">
-          <p className="task-details-description-label">Description</p>
-          <p className="task-details-description-text">
-            No description available for this task.
-          </p>
-        </div>
-
-        <div className="task-details-actions">
-          <button
-            className="btn-delete-detail"
-            onClick={handleDelete}
-            disabled={isDeleting}
-            type="button"
-            aria-label={`Delete task "${task.title}"`}
-          >
-            {isDeleting ? 'Deleting...' : 'Delete Task'}
+    <>
+      <Header tasks={tasks} theme={theme} onToggleTheme={onToggleTheme} />
+      <main className="app-container task-details-page">
+        <nav className="task-details-nav">
+          <button className="btn-back" onClick={handleBack} type="button">
+            ← Back to Tasks
           </button>
-        </div>
-      </article>
-    </main>
+        </nav>
+
+        <article className="task-details-card">
+          <header className="task-details-top">
+            <h1 className="task-details-heading">Task Details</h1>
+          </header>
+
+          <div className="task-details-grid">
+            {/* Task Information Panel */}
+            <div className="task-details-info-panel">
+              <h2 className="panel-title">Task Information</h2>
+              <dl className="info-list">
+                <div className="info-item">
+                  <dt className="info-label">Task ID</dt>
+                  <dd className="info-value">{task.id}</dd>
+                </div>
+                <div className="info-item">
+                  <dt className="info-label">User ID</dt>
+                  <dd className="info-value">{task.userId || 1}</dd>
+                </div>
+                <div className="info-item">
+                  <dt className="info-label">Title</dt>
+                  <dd className="info-value info-value--title">{task.title}</dd>
+                </div>
+              </dl>
+            </div>
+
+            {/* Task Status Panel */}
+            <div className="task-details-status-panel">
+              <h2 className="panel-title">Task Status</h2>
+              <button
+                type="button"
+                className={`task-details-badge ${
+                  task.completed
+                    ? 'task-details-badge--completed'
+                    : 'task-details-badge--pending'
+                }`}
+                onClick={handleToggleStatus}
+                disabled={isUpdating}
+                title="Click to toggle status"
+                aria-label={`Status: ${task.completed ? 'Completed' : 'Pending'}. Click to toggle.`}
+              >
+                {isUpdating
+                  ? 'Updating...'
+                  : task.completed
+                  ? '✓ Completed'
+                  : '● Pending'}
+              </button>
+            </div>
+          </div>
+
+          <div className="task-details-description">
+            <h2 className="panel-title">Description</h2>
+            <p className="task-details-description-text">
+              {task.description && task.description.trim().length > 0
+                ? task.description
+                : 'No description provided.'}
+            </p>
+          </div>
+
+          <div className="task-details-actions">
+            <button className="btn-back" onClick={handleBack} type="button">
+              ← Back to Tasks
+            </button>
+            <button
+              className="btn-delete-detail"
+              onClick={handleDeleteClick}
+              type="button"
+              aria-label={`Delete task "${task.title}"`}
+            >
+              Delete Task
+            </button>
+          </div>
+        </article>
+      </main>
+    </>
   );
 }
 
 export default TaskDetails;
+
+
+
