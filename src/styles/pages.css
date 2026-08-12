@@ -166,6 +166,101 @@ button.task-details-badge:hover:not(:disabled) {
   border-top: 1px solid var(--color-border);
 }
 
+.task-details-left-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.btn-edit-detail {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 20px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  background-color: var(--color-primary-light);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.btn-edit-detail:hover:not(:disabled) {
+  background-color: var(--color-primary);
+  color: #ffffff;
+}
+
+.task-edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.form-select {
+  width: 100%;
+  padding: 10px 14px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.form-select:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
+}
+
+.task-edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+}
+
+.btn-cancel {
+  padding: 10px 20px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.btn-cancel:hover:not(:disabled) {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
+
+.btn-save {
+  padding: 10px 24px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: var(--color-primary);
+  border-radius: var(--radius-md);
+  transition: background-color var(--transition-fast);
+}
+
+.btn-save:hover:not(:disabled) {
+  background-color: var(--color-primary-hover);
+}
+
+.btn-save:disabled,
+.btn-cancel:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
 .btn-delete-detail {
   padding: 10px 22px;
   font-size: 0.875rem;
@@ -186,19 +281,6 @@ button.task-details-badge:hover:not(:disabled) {
   }
 }
 
-
-.btn-delete-detail:hover:not(:disabled) {
-  background-color: var(--color-danger-hover);
-}
-
-.btn-delete-detail:active:not(:disabled) {
-  transform: scale(0.98);
-}
-
-.btn-delete-detail:focus-visible {
-  outline: 2px solid var(--color-danger);
-  outline-offset: 2px;
-}
 
 /* ===== NOT FOUND PAGE ===== */
 .not-found-page {

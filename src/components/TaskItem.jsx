@@ -85,6 +85,15 @@ function TaskItem({ task, onUpdate, onDeleteTrigger }) {
           {task.completed ? '✓ Completed' : '● Pending'}
         </span>
         <button
+          className="btn-edit-row"
+          onClick={handleNavigate}
+          disabled={isUpdating}
+          type="button"
+          aria-label={`Edit task "${task.title}"`}
+        >
+          Edit
+        </button>
+        <button
           className="btn-delete"
           onClick={handleDeleteClick}
           disabled={isUpdating}
